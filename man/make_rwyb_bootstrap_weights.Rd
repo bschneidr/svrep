@@ -11,6 +11,7 @@ make_rwyb_bootstrap_weights(
   samp_unit_sel_probs,
   samp_method_by_stage = rep("PPSWOR", times = ncol(samp_unit_ids)),
   allow_final_stage_singletons = TRUE,
+  multiplicity_method = "multinomial",
   output = "weights"
 )
 }
@@ -42,6 +43,19 @@ If \code{TRUE}, the sampling unit in a non-certainty singleton stratum will have
 calculated as if it was selected with certainty at the final stage (i.e., its adjustment factor will be 1),
 and then its final bootstrap weight will be calculated by combining this adjustment factor
 with its final-stage selection probability.}
+
+\item{multiplicity_method}{Either \code{"multinomial"} (the default) or \code{"dirichlet"}.
+Controls the method used to generate multiplicities for the adjustment factors
+for stages with sampling methods other than \code{"Poisson"}. The method \code{"multinomial"}
+is the usual method of re-sampling using a multinomial distribution, as described in 
+Beaumont and Émond (2022). The method \code{"dirichlet"} instead generates multiplicities
+from a Dirichlet distribution, which has the advantage of yielding strictly nonzero replicate
+factors. The Dirichlet distribution has parameters \eqn{\alpha_i = (n_h-2)/n_h} for \eqn{i=1,\dots,n_h}
+where \eqn{n_h} is the sample size in stratum \eqn{h}, for all strata where \eqn{n_h > 2}.
+For strata with \eqn{n_h = 2}, a multinomial distribution is used. For strata taht 
+use a Dirichlet distribution for multiplicities, the rescaling constants are tweaked slightly
+to ensure that the replicate factors have the same expected value and variances/covariances
+as if a multinomial distribution had been used.}
 
 \item{output}{Either \code{"weights"} (the default) or \code{"factors"}.
 Specifying \code{output = "factors"} returns a matrix of replicate adjustment factors which can later be multiplied by

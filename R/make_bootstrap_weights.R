@@ -26,6 +26,18 @@
 #' calculated as if it was selected with certainty at the final stage (i.e., its adjustment factor will be 1),
 #' and then its final bootstrap weight will be calculated by combining this adjustment factor
 #' with its final-stage selection probability.
+#' @param multiplicity_method Either \code{"multinomial"} (the default) or \code{"dirichlet"}.
+#' Controls the method used to generate multiplicities for the adjustment factors
+#' for stages with sampling methods other than \code{"Poisson"}. The method \code{"multinomial"}
+#' is the usual method of re-sampling using a multinomial distribution, as described in 
+#' Beaumont and Émond (2022). The method \code{"dirichlet"} instead generates multiplicities
+#' from a Dirichlet distribution, which has the advantage of yielding strictly nonzero replicate
+#' factors. The Dirichlet distribution has parameters \eqn{\alpha_i = (n_h-2)/n_h} for \eqn{i=1,\dots,n_h}
+#' where \eqn{n_h} is the sample size in stratum \eqn{h}, for all strata where \eqn{n_h > 2}.
+#' For strata with \eqn{n_h = 2}, a multinomial distribution is used. For strata taht 
+#' use a Dirichlet distribution for multiplicities, the rescaling constants are tweaked slightly
+#' to ensure that the replicate factors have the same expected value and variances/covariances
+#' as if a multinomial distribution had been used.
 #' @param output Either \code{"weights"} (the default) or \code{"factors"}.
 #' Specifying \code{output = "factors"} returns a matrix of replicate adjustment factors which can later be multiplied by
 #' the full-sample weights to produce a matrix of replicate weights. Specifying \code{output = "weights"}
@@ -185,6 +197,7 @@ make_rwyb_bootstrap_weights <- function(num_replicates = 100,
                                         samp_unit_sel_probs,
                                         samp_method_by_stage = rep("PPSWOR", times = ncol(samp_unit_ids)),
                                         allow_final_stage_singletons = TRUE,
+                                        multiplicity_method = "multinomial",
                                         output = "weights") {
 
   number_of_stages <- ncol(samp_unit_ids)
@@ -308,12 +321,26 @@ make_rwyb_bootstrap_weights <- function(num_replicates = 100,
 
       if (samp_method_by_stage[stage] != "POISSON") {
 
-        # Determine 'multiplicities' (number of times each PSU is resampled)
-        multiplicities <- stats::rmultinom(
-          n = num_replicates,
-          size = m_h,
-          prob = rep(n_h, times = n_h)^(-1)
-        )
+        if ((multiplicity_method == "multinomial") || (n_h < 3)) {
+          # Determine 'multiplicities' (number of times each PSU is resampled)
+          multiplicities <- stats::rmultinom(
+            n = num_replicates,
+            size = m_h,
+            prob = rep(n_h, times = n_h)^(-1)
+          )
+        }
+        if ((multiplicity_method == "dirichlet") && (n_h >= 3)) {
+          n0 <- n_h - 2
+          multiplicities <- dirmult::rdirichlet(
+            n = num_replicates,
+            alpha = rep(n0/n_h, times = n_h)
+          ) |> t()
+
+          multiplicities <- sweep(
+            multiplicities, MARGIN = 2, FUN = "*",
+            STATS = m_h / colSums(multiplicities)
+          )
+        }
 
         # Calculate adjustment from Equation (21) of Beaumont & Emond 2022 in the cases of PPSWOR or SRSWOR,
         #                        or Equation (20) in the case of SRSWR (which is the Rao-Wu-Yue method)
@@ -321,13 +348,26 @@ make_rwyb_bootstrap_weights <- function(num_replicates = 100,
         certainty_flags <- certainty_flags
         is_singleton_stratum <- n_h == 1
 
-        if (is_singleton_stratum) {
-          a_k <- 1
+        if (samp_method_by_stage[stage] == "SRSWR") {
+          pi_k <- 0
         } else if (samp_method_by_stage[stage] != "SRSWR") {
           pi_k <- distinct_sel_probs
-          a_k <- 1 - sqrt((m_h*(1-pi_k))/(n_h - 1)) + sqrt((m_h*(1-pi_k))/(n_h - 1)) * (n_h/m_h) * mstar_k
-        } else if (samp_method_by_stage[stage] == "SRSWR") {
-          a_k <- 1 - sqrt(m_h/(n_h - 1)) + sqrt(m_h/(n_h - 1)) * (n_h/m_h) * mstar_k
+        }
+
+
+        if ((multiplicity_method == "multinomial") || (n_h < 3)) {
+          rescaling_factor     <- sqrt((m_h*(1-pi_k))/(n_h - 1)) * (n_h/m_h)
+          recentering_constant <- 1 - sqrt((m_h*(1-pi_k))/(n_h - 1))
+        }
+        if ((multiplicity_method == "dirichlet") && (n_h >= 3)) {
+          rescaling_factor     <- n_h * sqrt((n0+1)*(1-pi_k)/(n_h - 1))
+          recentering_constant <- 1 - rescaling_factor/n_h
+        }
+
+        if (is_singleton_stratum) {
+          a_k <- 1
+        } else {
+          a_k <- recentering_constant + rescaling_factor * mstar_k
         }
         a_beaumont_emond <- as.matrix(a_k)
       }
