@@ -31,10 +31,10 @@
 #' for stages with sampling methods other than \code{"Poisson"}. The method \code{"multinomial"}
 #' is the usual method of re-sampling using a multinomial distribution, as described in 
 #' Beaumont and Émond (2022). The method \code{"dirichlet"} instead generates multiplicities
-#' from a Dirichlet distribution, which has the advantage of yielding strictly nonzero replicate
+#' from a Dirichlet distribution, which has the advantage of yielding many fewer nonzero replicate
 #' factors. The Dirichlet distribution has parameters \eqn{\alpha_i = (n_h-2)/n_h} for \eqn{i=1,\dots,n_h}
 #' where \eqn{n_h} is the sample size in stratum \eqn{h}, for all strata where \eqn{n_h > 2}.
-#' For strata with \eqn{n_h = 2}, a multinomial distribution is used. For strata taht 
+#' For strata with \eqn{n_h = 2}, a multinomial distribution is used. For strata that 
 #' use a Dirichlet distribution for multiplicities, the rescaling constants are tweaked slightly
 #' to ensure that the replicate factors have the same expected value and variances/covariances
 #' as if a multinomial distribution had been used.
