@@ -53,4 +53,4 @@ Depends:
     R (>= 4.1.0),
     survey (>= 4.1)
 VignetteBuilder: knitr, rmarkdown
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.1

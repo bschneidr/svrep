@@ -61,30 +61,44 @@ export(stack_replicate_designs)
 export(subsample_replicates)
 export(summarize_rep_weights)
 export(svyby_repwts)
-importFrom(DBI,dbGetQuery)
-importFrom(DBI,dbIsValid)
-importFrom(Matrix,diag)
-importFrom(Matrix,isSymmetric)
-importFrom(Matrix,rowSums)
-importFrom(Matrix,t)
-importFrom(methods,as)
-importFrom(methods,is)
-importFrom(rlang,.data)
-importFrom(rlang,check_installed)
-importFrom(sampling,UPmaxentropy)
-importFrom(sampling,UPpoisson)
-importFrom(sampling,inclusionprobabilities)
-importFrom(stats,as.formula)
-importFrom(stats,coef)
-importFrom(stats,model.frame)
-importFrom(stats,model.matrix)
-importFrom(stats,na.pass)
-importFrom(stats,reformulate)
-importFrom(stats,setNames)
-importFrom(stats,terms)
-importFrom(stats,weights)
-importFrom(survey,as.svrepdesign)
-importFrom(survey,compressWeights)
-importFrom(survey,degf)
-importFrom(survey,svrepdesign)
+importFrom(DBI,
+  dbGetQuery,
+  dbIsValid
+)
+importFrom(Matrix,
+  diag,
+  isSymmetric,
+  rowSums,
+  t
+)
+importFrom(methods,
+  as,
+  is
+)
+importFrom(rlang,
+  .data,
+  check_installed
+)
+importFrom(sampling,
+  UPmaxentropy,
+  UPpoisson,
+  inclusionprobabilities
+)
+importFrom(stats,
+  as.formula,
+  coef,
+  model.frame,
+  model.matrix,
+  na.pass,
+  reformulate,
+  setNames,
+  terms,
+  weights
+)
+importFrom(survey,
+  as.svrepdesign,
+  compressWeights,
+  degf,
+  svrepdesign
+)
 importFrom(utils,packageVersion)
