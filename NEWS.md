@@ -1,5 +1,7 @@
 # svrep (development version)
 
+- Added a new function `derive_twophase_rep_design()` that adjusts a replicate design's full-sample and replicate weights to account for two-phase sampling.
+
 - The function `get_design_quad_form()` now works on replicate design objects, too.
 
 # svrep 0.9.2
