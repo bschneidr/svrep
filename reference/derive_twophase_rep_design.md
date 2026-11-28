@@ -129,7 +129,7 @@ phase_one_design <- svydesign(
 )
 
 phase_one_rep_design <- phase_one_design |>
-  as.svrepdesign(type = "JK1")
+  as.svrepdesign(type = "JK1", mse = TRUE)
 
 # Derive a replicate design for the two-phase sample
 phase_two_rep_design <- derive_twophase_rep_design(
@@ -138,7 +138,6 @@ phase_two_rep_design <- derive_twophase_rep_design(
   phase_two_probs      = "PHASE_TWO_PROB",
   phase_two_strata     = "PHASE_TWO_STRATA"
 )
-#> Warning: Setting `mse` to TRUE; variance estimates will be centered around full-sample estimate, not mean of replicates.
 
 # Check estimates (and standard errors)
 svytotal(x = ~ x + y, design = phase_two_rep_design)
@@ -159,4 +158,9 @@ calibrated_phase_two_rep_design <- calibrate_to_sample(
   cal_formula         = ~ x,
   control_col_matches = seq_len(ncol(phase_two_rep_design$repweights))
 )
+
+svytotal(x = ~ x + y, design = calibrated_phase_two_rep_design)
+#>   total      SE
+#> x 82400  2520.8
+#> y 80345 10877.1
 ```

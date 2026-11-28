@@ -9,7 +9,7 @@ using the 'survey' package.
 ``` r
 get_design_quad_form(
   design,
-  variance_estimator,
+  variance_estimator = NULL,
   ensure_psd = FALSE,
   aux_var_names = NULL
 )
@@ -20,10 +20,9 @@ get_design_quad_form(
 - design:
 
   A survey design object created using the 'survey' (or 'srvyr')
-  package, with class `'survey.design'` or `'svyimputationList'`. Also
-  accepts two-phase design objects with class `'twophase2'`; see the
-  section below titled "Two-Phase Designs" for more information about
-  handling of two-phase designs.
+  package. Also accepts two-phase design objects with class
+  `'twophase2'`; see the section below titled "Two-Phase Designs" for
+  more information about handling of two-phase designs.
 
 - variance_estimator:
 
@@ -87,6 +86,9 @@ get_design_quad_form(
     bandwidth automatically chosen to result in the smallest possible
     nonempty kernel window.
 
+  If \`design\` is a replicate design object, then
+  \`variance_estimator\` should be \`NULL\`.
+
 - ensure_psd:
 
   If `TRUE` (the default), ensures that the result is a positive
@@ -115,7 +117,8 @@ get_design_quad_form(
 A matrix representing the quadratic form of a specified variance
 estimator, based on extracting information about clustering,
 stratification, and selection probabilities from the survey design
-object.
+object. For a replicate design object, the quadratic form is determined
+based on the replicate weights.
 
 ## Variance Estimators
 
@@ -7250,4 +7253,25 @@ Survey Sampling*." Springer New York.
 #> [210,]  .          .          .          .          0.9130435 -0.9130435
 #> [211,]  .          .          .          .         -0.9130435  0.9130435
 # }
+
+# Example 3: Replicate design object ----
+
+simple_survey_design <- svydesign(
+  data = data.frame(PSU = c(1,2,3)),
+  ids = ~ PSU,
+  probs = ~ 1
+)
+jk_design <- simple_survey_design |> as.svrepdesign(type = "JK1")
+jk_design |> get_design_quad_form()
+#>      [,1] [,2] [,3]
+#> [1,]  1.0 -0.5 -0.5
+#> [2,] -0.5  1.0 -0.5
+#> [3,] -0.5 -0.5  1.0
+
+simple_survey_design |> get_design_quad_form(variance_estimator = "Ultimate Cluster")
+#> 3 x 3 sparse Matrix of class "dsCMatrix"
+#>                    
+#> [1,]  1.0 -0.5 -0.5
+#> [2,] -0.5  1.0 -0.5
+#> [3,] -0.5 -0.5  1.0
 ```

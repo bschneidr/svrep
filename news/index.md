@@ -2,7 +2,18 @@
 
 ## svrep (development version)
 
+- Added a new function
+  [`derive_twophase_rep_design()`](https://bschneidr.github.io/svrep/reference/derive_twophase_rep_design.md)
+  that adjusts a replicate design’s full-sample and replicate weights to
+  account for two-phase sampling.
+
+- The function
+  [`get_design_quad_form()`](https://bschneidr.github.io/svrep/reference/get_design_quad_form.md)
+  now works on replicate design objects, too.
+
 ## svrep 0.9.2
+
+CRAN release: 2026-10-11
 
 - Bug fix: The Antal-Tille bootstrap function could sometimes fail when
   a stratum contained certainty units (i.e., sampling units with a

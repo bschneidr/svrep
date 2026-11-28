@@ -425,7 +425,7 @@ convenience we’ll use the generalized bootstrap.
 #> TOTCIR   6.606150e+16 5.853993e+12
 #> TOTSTAFF 5.853993e+12 5.747174e+08
 #> attr(,"means")
-#> [1] 1645727222.2     152190.5
+#> [1] 1645727222.3     152190.5
 ```
 
 After we’ve estimated the first-phase totals, we can use the function
@@ -1258,7 +1258,7 @@ print(first_phase_vcov)
 #> TOTCIR   6.606150e+16 5.853993e+12
 #> TOTSTAFF 5.853993e+12 5.747174e+08
 #> attr(,"means")
-#> [1] 1645727222.2     152190.5
+#> [1] 1645727222.3     152190.5
 
 # Calibrate the two-phase replicate design
 # to the totals estimated from the first-phase sample
