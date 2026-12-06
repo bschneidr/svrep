@@ -31,7 +31,7 @@
 #' is the usual method of re-sampling using a multinomial distribution, as described in 
 #' Beaumont and Émond (2022). The method \code{"dirichlet"} instead generates multiplicities
 #' from a scaled Dirichlet distribution, which has the advantage of yielding many fewer replicate
-#' factors equal to zero. Two options result in bootstrap distributions with 
+#' factors equal to zero. The two options result in bootstrap distributions with 
 #' the same expectation and variance for linear statistics. See the 'Details' section for more details.
 #' @param output Either \code{"weights"} (the default) or \code{"factors"}.
 #' Specifying \code{output = "factors"} returns a matrix of replicate adjustment factors which can later be multiplied by
