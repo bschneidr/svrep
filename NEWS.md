@@ -4,6 +4,8 @@
 
 - The function `get_design_quad_form()` now works on replicate design objects, too.
 
+- The function `make_rwyb_bootstrap_weights()` has a new argument `multiplicity_method` so that the multiplicities can be generated using the multinomial distribution (which is the default option) or a scaled Dirichlet distribution. Both methods yield bootstrap replicates with the same expectation and variance-covariance. But the Dirichlet option produces many fewer zero replicate factors and so is more convenient for domain estimation.
+
 # svrep 0.9.2
 
 -   Bug fix: The Antal-Tille bootstrap function could sometimes fail when a stratum contained certainty units (i.e., sampling units with a sampling probability of 1). This has been fixed and unit tests added for edge cases involving certainty units. For #58. Thanks to GitHub user @gedbe02 for the report and a reproducible example.
