@@ -27,17 +27,12 @@
 #' and then its final bootstrap weight will be calculated by combining this adjustment factor
 #' with its final-stage selection probability.
 #' @param multiplicity_method Either \code{"multinomial"} (the default) or \code{"dirichlet"}.
-#' Controls the method used to generate multiplicities for the adjustment factors
-#' for stages with sampling methods other than \code{"Poisson"}. The method \code{"multinomial"}
+#' The method \code{"multinomial"}
 #' is the usual method of re-sampling using a multinomial distribution, as described in 
 #' Beaumont and Émond (2022). The method \code{"dirichlet"} instead generates multiplicities
-#' from a Dirichlet distribution, which has the advantage of yielding many fewer nonzero replicate
-#' factors. The Dirichlet distribution has parameters \eqn{\alpha_i = (n_h-2)/n_h} for \eqn{i=1,\dots,n_h}
-#' where \eqn{n_h} is the sample size in stratum \eqn{h}, for all strata where \eqn{n_h > 2}.
-#' For strata with \eqn{n_h = 2}, a multinomial distribution is used. For strata that 
-#' use a Dirichlet distribution for multiplicities, the rescaling constants are tweaked slightly
-#' to ensure that the replicate factors have the same expected value and variances/covariances
-#' as if a multinomial distribution had been used.
+#' from a scaled Dirichlet distribution, which has the advantage of yielding many fewer replicate
+#' factors equal to zero. Two options result in bootstrap distributions with 
+#' the same expectation and variance for linear statistics. See the 'Details' section for more details.
 #' @param output Either \code{"weights"} (the default) or \code{"factors"}.
 #' Specifying \code{output = "factors"} returns a matrix of replicate adjustment factors which can later be multiplied by
 #' the full-sample weights to produce a matrix of replicate weights. Specifying \code{output = "weights"}
@@ -86,6 +81,12 @@
 #' 
 #' For multistage sampling, replicate factors are generated using the 
 #' method described in Section 7 ("Bootstrap for Multistage Sampling").
+#' 
+#' When the option \code{multiplicity_method='dirichlet'}, the multiplicities are sampled
+#' from a Dirichlet distribution with parameters \eqn{\alpha_i = (n_h-2)/n_h} for \eqn{i=1,\dots,n_h}
+#' and scaled by the factor \eqn{n_h-1}, where \eqn{n_h} denotes the number of sampling units in stratum \eqn{h}.
+#' This ensures that the moments of the distribution match the multinomial distribution. For strata with \eqn{n_h=2},
+#' the Dirichlet distribution cannot be used and so the usual multinomial distribution is used instead.
 #' 
 #' @seealso If the survey design can be accurately represented using \code{\link[survey]{svydesign}},
 #'  then it is easier to simply use \code{\link[svrep]{as_bootstrap_design}} with argument \code{type = "Rao-Wu-Yue-Beaumont"}.
@@ -330,16 +331,11 @@ make_rwyb_bootstrap_weights <- function(num_replicates = 100,
           )
         }
         if ((multiplicity_method == "dirichlet") && (n_h >= 3)) {
-          n0 <- n_h - 2
-          multiplicities <- dirmult::rdirichlet(
-            n = num_replicates,
-            alpha = rep(n0/n_h, times = n_h)
-          ) |> t()
-
-          multiplicities <- sweep(
-            multiplicities, MARGIN = 2, FUN = "*",
-            STATS = m_h / colSums(multiplicities)
+          multiplicities <- matrix(
+            rgamma(num_replicates * n_h, shape = (m_h - 1)/n_h), 
+            nrow = num_replicates, ncol = n_h
           )
+          multiplicities <- m_h * t(multiplicities/rowSums(multiplicities))
         }
 
         # Calculate adjustment from Equation (21) of Beaumont & Emond 2022 in the cases of PPSWOR or SRSWOR,
@@ -355,14 +351,8 @@ make_rwyb_bootstrap_weights <- function(num_replicates = 100,
         }
 
 
-        if ((multiplicity_method == "multinomial") || (n_h < 3)) {
-          rescaling_factor     <- sqrt((m_h*(1-pi_k))/(n_h - 1)) * (n_h/m_h)
-          recentering_constant <- 1 - sqrt((m_h*(1-pi_k))/(n_h - 1))
-        }
-        if ((multiplicity_method == "dirichlet") && (n_h >= 3)) {
-          rescaling_factor     <- n_h * sqrt((n0+1)*(1-pi_k)/(n_h - 1))
-          recentering_constant <- 1 - rescaling_factor/n_h
-        }
+        rescaling_factor     <- sqrt((m_h*(1-pi_k))/(n_h - 1)) * (n_h/m_h)
+        recentering_constant <- 1 - sqrt((m_h*(1-pi_k))/(n_h - 1))
 
         if (is_singleton_stratum) {
           a_k <- 1

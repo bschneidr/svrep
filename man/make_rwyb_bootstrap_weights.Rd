@@ -45,17 +45,12 @@ and then its final bootstrap weight will be calculated by combining this adjustm
 with its final-stage selection probability.}
 
 \item{multiplicity_method}{Either \code{"multinomial"} (the default) or \code{"dirichlet"}.
-Controls the method used to generate multiplicities for the adjustment factors
-for stages with sampling methods other than \code{"Poisson"}. The method \code{"multinomial"}
+The method \code{"multinomial"}
 is the usual method of re-sampling using a multinomial distribution, as described in 
 Beaumont and Émond (2022). The method \code{"dirichlet"} instead generates multiplicities
-from a Dirichlet distribution, which has the advantage of yielding many fewer nonzero replicate
-factors. The Dirichlet distribution has parameters \eqn{\alpha_i = (n_h-2)/n_h} for \eqn{i=1,\dots,n_h}
-where \eqn{n_h} is the sample size in stratum \eqn{h}, for all strata where \eqn{n_h > 2}.
-For strata with \eqn{n_h = 2}, a multinomial distribution is used. For strata that 
-use a Dirichlet distribution for multiplicities, the rescaling constants are tweaked slightly
-to ensure that the replicate factors have the same expected value and variances/covariances
-as if a multinomial distribution had been used.}
+from a scaled Dirichlet distribution, which has the advantage of yielding many fewer replicate
+factors equal to zero. Two options result in bootstrap distributions with 
+the same expectation and variance for linear statistics. See the 'Details' section for more details.}
 
 \item{output}{Either \code{"weights"} (the default) or \code{"factors"}.
 Specifying \code{output = "factors"} returns a matrix of replicate adjustment factors which can later be multiplied by
@@ -121,6 +116,12 @@ at the cluster level and then the cluster's replicate factors are applied to all
 
 For multistage sampling, replicate factors are generated using the 
 method described in Section 7 ("Bootstrap for Multistage Sampling").
+
+When the option \code{multiplicity_method='dirichlet'}, the multiplicities are sampled
+from a Dirichlet distribution with parameters \eqn{\alpha_i = (n_h-2)/n_h} for \eqn{i=1,\dots,n_h}
+and scaled by the factor \eqn{n_h-1}, where \eqn{n_h} denotes the number of sampling units in stratum \eqn{h}.
+This ensures that the moments of the distribution match the multinomial distribution. For strata with \eqn{n_h=2},
+the Dirichlet distribution cannot be used and so the usual multinomial distribution is used instead.
 }
 \examples{
 \donttest{
