@@ -287,8 +287,19 @@ test_that("Dirichlet multiplicities work", {
   expect_equal(object = colSums(rep_factors), rep(3, times = 50))
   expect_lte(max(rep_factors), 3)
   expect_gte(min(rep_factors), 0)
-})
 
+  expect_error({
+    make_rwyb_bootstrap_weights(
+      num_replicates = 50,
+      samp_unit_ids = data.frame(ID = c(1,2,3)),
+      strata_ids = data.frame(STRAT_ID = c(1,1,1)),
+      samp_unit_sel_probs = data.frame(STRATA_ID = c(1/30,1/30,1/30)),
+      samp_method_by_stage = c("SRSWOR"),
+      output = 'factors',
+      multiplicity_method = 'madeupmethod'
+    )
+  }, regexp = "`multiplicity_method` must be 'multinomial' or 'dirichlet'")
+})
 
 # Expected warnings and errors ----
 

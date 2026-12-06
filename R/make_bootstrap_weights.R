@@ -233,6 +233,10 @@ make_rwyb_bootstrap_weights <- function(num_replicates = 100,
   if ((length(num_replicates) != 1) || !is.numeric(num_replicates) || (!num_replicates > 0)) {
     stop("Must specify a single, positive number for the argument `num_replicates`.")
   }
+  multiplicity_method <- tolower(multiplicity_method)
+  if (!is.character(multiplicity_method) || (length(multiplicity_method) > 1) || (!multiplicity_method %in% c("dirichlet", "multinomial"))) {
+    stop("`multiplicity_method` must be 'multinomial' or 'dirichlet'.")
+  }
 
   # Initialize matrix of replicate factors for each ultimate unit
   adjustment_factors <- matrix(
